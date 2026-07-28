@@ -1,0 +1,5 @@
+.env
+ark-data/
+*.log
+.DS_Store
+*.tmp

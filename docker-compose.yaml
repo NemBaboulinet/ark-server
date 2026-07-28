@@ -1,0 +1,74 @@
+services:
+  # Notification de démarrage
+  notify-start:
+    image: curlimages/curl
+    container_name: ark-notify-start
+    command: >
+      -H "Content-Type: application/json"
+      -X POST
+      -d '{"content": " Le serveur ARK SE TeamNem démarre ... Veuillez patienter quelques minutes. "}'
+      ${DISCORD_WEBHOOK_URL}
+
+  # Le serveur ARK
+  ark-server:
+    image: hermsi/ark-server:latest
+    container_name: ark-server
+    restart: unless-stopped
+    depends_on:
+      notify-start:
+        condition: service_completed_successfully
+
+    # Règle d'arrêt propre du conteneur (laisser le temps au serveur de sauvegarder le monde)
+    stop_grace_period: 2m
+
+    # Charger les variables de configuration depuis le fichier .env
+    env_file:
+      - .env
+
+    # Mappage des ports réseau requis par Ark
+    ports:
+      # Port principal du jeu (UDP)
+      - "${SERVER_PORT}:${SERVER_PORT}/udp"
+      # Port des sockets brutes (UDP)
+      - "${RAW_PORT}:${RAW_PORT}/udp"
+      # Port de requête Steam (UDP) - Requis pour apparaître dans la liste des serveurs
+      - "${QUERY_PORT}:${QUERY_PORT}/udp"
+      # Port RCON (TCP) - Console administrative à distance
+      - "${RCON_PORT}:${RCON_PORT}/tcp"
+
+    # Mappage des dossiers pour conserver vos sauvegardes et données de jeu sur la machine hôte
+    volumes:
+      - ./ark-data:/app
+
+    # Variables d'environnement passées au serveur Ark
+    environment:
+      - SESSION_NAME=${SESSION_NAME}
+      - SERVER_PASSWORD=${SERVER_PASSWORD}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - SERVER_MAP=${SERVER_MAP}
+      - MAX_PLAYERS=${MAX_PLAYERS}
+      - UPDATE_ON_START=${UPDATE_ON_START}
+      - GAME_MOD_IDS=${GAME_MOD_IDS}
+      - RCON_ENABLE=${RCON_ENABLE}
+      - RCON_PORT=${RCON_PORT}
+      - ENABLE_CROSSPLAY=${ENABLE_CROSSPLAY}
+      - DISABLE_BATTLEYE=${DISABLE_BATTLEYE}
+      # Options supplémentaires recommandées
+      - BACKUP_ON_START=true
+      - BACKUP_ON_STOP=true
+      - BACKUP_AUTO=true
+      - BACKUP_INTERVAL=60 # Sauvegarde toutes les 60 minutes
+
+  # Notification d'arret
+  notify-stop:
+    image: curlimages/curl
+    container_name: ark-notify-stop
+    command: >
+      -H "Content-Type: application/json"
+      -X POST
+      -d '{"content": " ** Le serveur ARK Survival Evolved TeamNem est arrété, il est désormais hors ligne. ** "}'
+      ${DISCORD_WEBHOOK_URL}
+    depends_on:
+      ark-server:
+        condition: service_completed_successfully
+
