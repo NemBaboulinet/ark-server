@@ -44,6 +44,8 @@ services:
     environment:
       - SESSION_NAME=${SESSION_NAME}
       - SERVER_PASSWORD=${SERVER_PASSWORD}
+      - GAME_CLIENT_PORT=${SERVER_PORT}
+      - SERVER_LIST_PORT=${QUERY_PORT}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - SERVER_MAP=${SERVER_MAP}
       - MAX_PLAYERS=${MAX_PLAYERS}
@@ -59,7 +61,7 @@ services:
       - BACKUP_AUTO=true
       - BACKUP_INTERVAL=60 # Sauvegarde toutes les 60 minutes
 
-  # Notification d'arret
+  # Notification d'arret, ce container n'a d'effet que si le serveur crash 
   notify-stop:
     image: curlimages/curl
     container_name: ark-notify-stop

@@ -79,7 +79,7 @@ case "$1" in
             docker exec -u steam ${CONTAINER_NAME} arkmanager saveworld >/dev/null 2>&1
             sleep 2
         fi
-        $DOCKER_COMPOSE restart
+        $DOCKER_COMPOSE restart ark-server
         echo -e "${GREEN}[SUCCÈS] Serveur redémarré.${NC}"
         ;;
         
