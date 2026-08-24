@@ -137,18 +137,18 @@ case "$1" in
             echo
             if [[ $REPLY =~ ^[Oo]$ ]]; then
                 echo -e "${YELLOW}[INFO] Arrêt du processus Ark pour libérer les fichiers...${NC}"
-                docker exec -u steam ${CONTAINER_NAME} arkmanager stop >/dev/null 2>&1
-                
+                $DOCKER_COMPOSE stop ark-server
+
                 if [ -n "$BACKUP_FILE" ]; then
                     echo -e "${YELLOW}[INFO] Restauration du fichier spécifié (${BACKUP_FILE})...${NC}"
-                    docker exec -i -u steam ${CONTAINER_NAME} arkmanager restore "${BACKUP_FILE}"
+                    $DOCKER_COMPOSE run --rm --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
                 else
                     echo -e "${YELLOW}[INFO] Restauration de la toute dernière sauvegarde...${NC}"
-                    docker exec -i -u steam ${CONTAINER_NAME} arkmanager restore @main
+                    $DOCKER_COMPOSE run --rm --entrypoint "" ark-server arkmanager restore @main
                 fi
                 
                 echo -e "${YELLOW}[INFO] Redémarrage du conteneur et du serveur Ark...${NC}"
-                $DOCKER_COMPOSE restart ark-server
+                $DOCKER_COMPOSE start ark-server
                 echo -e "${GREEN}[SUCCÈS] Restauration terminée et serveur redémarré avec succès !${NC}"
             fi
         else
