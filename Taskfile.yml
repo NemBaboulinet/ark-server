@@ -1,0 +1,52 @@
+version: '3'
+
+# CHarge les variables d'environnement depuis le fichier .env
+dotenv: ['.env']
+
+vars:
+  # Nom du conteneur Docker pour le serveur Ark
+  CONTAINER_NAME: ark-server
+  # Répertoire des sauvegardes
+  BACKUP_DIR: ./ark-data/ShooterGame/Saved/SavedBackups
+  # Constante Serv
+  SERV: ./ark-control.sh
+
+tasks:
+    # Gestion du serveur
+    start:
+        cmds: 
+            - "{{.SERV}} start"
+    stop:
+        cmds:
+            - "{{.SERV}} stop"
+    restart:
+        cmds:
+            - "{{.SERV}} restart"
+    status:
+        cmds:
+            - "{{.SERV}} status"
+    # Maintenance
+    logs:
+        cmds:
+            - "{{.SERV}} logs"
+    update:
+        cmds:
+            - "{{.SERV}} update"
+    # Sauvegarde et restauration
+    backup:
+        cmds:
+            - "{{.SERV}} backup"
+    restore:
+        cmds:
+            - "{{.SERV}} restore {{.CLI_ARGS}}"
+    # Shell et rcon
+    shell:
+        cmds:
+            - "{{.SERV}} shell"
+    rcon:
+        cmds:
+            - "{{.SERV}} rcon {{.CLI_ARGS}}"
+    # Aide
+    help:
+        cmds:
+            - "{{.SERV}}"
