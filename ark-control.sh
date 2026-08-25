@@ -118,12 +118,16 @@ case "$1" in
     backup)
         if is_running; then
             echo -e "${YELLOW}[INFO] Sauvegarde du monde en cours...${NC}"
-            docker exec -u steam ${CONTAINER_NAME} arkmanager backup
-            echo -e "${GREEN}[SUCCÈS] Sauvegarde effectuée.${NC}"
-        else
-            echo -e "${RED}[ERREUR] Le serveur doit être démarré pour effectuer une sauvegarde.${NC}"
-        fi
-        ;;
+            if docker exec -u steam ${CONTAINER_NAME} arkmanager backup;
+                then
+                    echo -e "${GREEN}[SUCCÈS] Sauvegarde effectuée.${NC}"
+                else
+                    echo -e "${RED}[ERREUR] La sauvegarde a échoué.${NC}"
+                fi
+            else
+                echo -e "${RED}[ERREUR] Le serveur doit être démarré pour effectuer une sauvegarde.${NC}"
+            fi
+            ;;
         
     restore)
         if is_running; then
@@ -141,15 +145,22 @@ case "$1" in
 
                 if [ -n "$BACKUP_FILE" ]; then
                     echo -e "${YELLOW}[INFO] Restauration du fichier spécifié (${BACKUP_FILE})...${NC}"
-                    $DOCKER_COMPOSE run --rm --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
+                    $DOCKER_COMPOSE run --rm --name ark-server-restore --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
+                    RESTORE_STATUS=$?
                 else
                     echo -e "${YELLOW}[INFO] Restauration de la toute dernière sauvegarde...${NC}"
-                    $DOCKER_COMPOSE run --rm --entrypoint "" ark-server arkmanager restore @main
+                    $DOCKER_COMPOSE run --rm --name ark-server-restore --entrypoint "" ark-server arkmanager restore @main
+                    RESTORE_STATUS=$?
                 fi
                 
-                echo -e "${YELLOW}[INFO] Redémarrage du conteneur et du serveur Ark...${NC}"
+                echo -e "${YELLOW}[INFO] Redémarrage du container et du server ARK en cours ... ${NC}"
                 $DOCKER_COMPOSE start ark-server
-                echo -e "${GREEN}[SUCCÈS] Restauration terminée et serveur redémarré avec succès !${NC}"
+
+                if [ $RESTORE_STATUS -eq 0 ]; then
+                    echo -e "${GREEN}[SUCCÈS] Restauration terminée et serveur redémarré avec succés!${NC}"
+                else
+                    echo -e "${RED}[ERREUR] La restauration a échouée. Le serveur a redémarré mais les données n'ont peut être pas été restaurées.${NC}"
+                fi
             fi
         else
             echo -e "${RED}[ERREUR] Le conteneur n'est pas démarré. Lancez-le avec './ark-control.sh start' avant d'effectuer une restauration.${NC}"
