@@ -54,7 +54,7 @@ is_running() {
 case "$1" in
     start)
         echo -e "${YELLOW}[INFO] Lancement du conteneur Ark...${NC}"
-        $DOCKER_COMPOSE up -d
+        $DOCKER_COMPOSE up -d ark-server
         echo -e "${GREEN}[SUCCÈS] Conteneur démarré.${NC}"
         echo -e "${YELLOW}[NOTE] Le premier démarrage peut prendre entre 15 et 30 minutes (téléchargement d'Ark via SteamCMD).${NC}"
         echo -e "Pour suivre le téléchargement, utilisez : ${BLUE}./ark-control.sh logs${NC}"
@@ -148,11 +148,11 @@ case "$1" in
 
                 if [ -n "$BACKUP_FILE" ]; then
                     echo -e "${YELLOW}[INFO] Restauration du fichier spécifié (${BACKUP_FILE})...${NC}"
-                    $DOCKER_COMPOSE run --rm --name ark-server-restore --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
+                    $DOCKER_COMPOSE run --rm  --no-deps --name ark-server-restore --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
                     RESTORE_STATUS=$?
                 else
                     echo -e "${YELLOW}[INFO] Restauration de la toute dernière sauvegarde...${NC}"
-                    $DOCKER_COMPOSE run --rm --name ark-server-restore --entrypoint "" ark-server arkmanager restore @main
+                    $DOCKER_COMPOSE run --rm --no-deps --name ark-server-restore --entrypoint "" ark-server arkmanager restore @main
                     RESTORE_STATUS=$?
                 fi
                 
