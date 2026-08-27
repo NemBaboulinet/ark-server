@@ -127,6 +127,22 @@ Pour restaurer **une sauvegarde spécifique** (chemin vers le fichier `.tar.bz2`
 > - Le fichier archivé est extrait et appliqué.
 > - Le serveur redémarre automatiquement une fois la restauration terminée.
 
+#### Mettre à jour l'image du serveur Ark
+
+L'image Docker (`hermsi/ark-server`) est figée par digest dans `docker-compose.yaml` plutôt que sur le tag flottant `latest`, pour éviter qu'une mise à jour amont non annoncée ne casse le serveur au prochain `pull`. Pour passer volontairement à une version plus récente :
+
+```bash
+docker pull hermsi/ark-server:latest
+docker image inspect hermsi/ark-server:latest --format '{{.RepoDigests}}'
+```
+
+Copiez le digest (`sha256:...`) obtenu et remplacez-le dans `docker-compose.yaml` (ligne `image:`), puis :
+
+```bash
+./ark-control.sh stop
+docker compose up -d
+```
+
 ### Étape 3 : Autoriser vos amis à rejoindre (Internet)
 
 Pour que vos amis se connectent depuis l'extérieur, configurez la **redirection de ports (Port Forwarding)** sur votre box internet / routeur.

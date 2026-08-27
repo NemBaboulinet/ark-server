@@ -11,7 +11,8 @@ services:
 
   # Le serveur ARK
   ark-server:
-    image: hermsi/ark-server:latest
+    # Image figée au digest correspondant à "latest" au 2026-08-27 (voir README pour la procédure de mise à jour)
+    image: hermsi/ark-server:latest@sha256:66d1f8435fbd0e403b68a6d4e3c43fd4b511aa8af665c807903f497aa8bcd790
     container_name: ark-server
     restart: unless-stopped
     depends_on:
