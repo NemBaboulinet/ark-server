@@ -61,7 +61,7 @@ services:
       - BACKUP_AUTO=true
       - BACKUP_INTERVAL=60 # Sauvegarde toutes les 60 minutes
 
-  # Notification d'arret, ce container n'a d'effet que si le serveur crash 
+  # Notification d'arret
   notify-stop:
     image: curlimages/curl
     container_name: ark-notify-stop

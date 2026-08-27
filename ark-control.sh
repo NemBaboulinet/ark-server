@@ -70,6 +70,7 @@ case "$1" in
         $DOCKER_COMPOSE stop ark-server
         echo -e "${GREEN}[SUCCÈS] Le serveur Ark a été arrêté proprement.${NC}"
         echo -e "${YELLOW}[INFO] Envoi de la notification Discord d'arret...${NC}"
+        $DOCKER_COMPOSE rm -f notify-stop
         $DOCKER_COMPOSE run --rm notify-stop
         ;;
         
@@ -142,6 +143,8 @@ case "$1" in
             if [[ $REPLY =~ ^[Oo]$ ]]; then
                 echo -e "${YELLOW}[INFO] Arrêt du processus Ark pour libérer les fichiers...${NC}"
                 $DOCKER_COMPOSE stop ark-server
+                $DOCKER_COMPOSE rm -f notify-stop
+                $DOCKER_COMPOSE run --rm notify-stop
 
                 if [ -n "$BACKUP_FILE" ]; then
                     echo -e "${YELLOW}[INFO] Restauration du fichier spécifié (${BACKUP_FILE})...${NC}"
@@ -154,6 +157,8 @@ case "$1" in
                 fi
                 
                 echo -e "${YELLOW}[INFO] Redémarrage du container et du server ARK en cours ... ${NC}"
+                $DOCKER_COMPOSE rm -f notify-start
+                $DOCKER_COMPOSE run --rm notify-start
                 $DOCKER_COMPOSE start ark-server
 
                 if [ $RESTORE_STATUS -eq 0 ]; then
