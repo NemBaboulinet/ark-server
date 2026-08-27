@@ -124,9 +124,11 @@ case "$1" in
                     echo -e "${GREEN}[SUCCÈS] Sauvegarde effectuée.${NC}"
                 else
                     echo -e "${RED}[ERREUR] La sauvegarde a échoué.${NC}"
+                    exit 1
                 fi
             else
                 echo -e "${RED}[ERREUR] Le serveur doit être démarré pour effectuer une sauvegarde.${NC}"
+                exit 1
             fi
             ;;
         
@@ -165,10 +167,12 @@ case "$1" in
                     echo -e "${GREEN}[SUCCÈS] Restauration terminée et serveur redémarré avec succés!${NC}"
                 else
                     echo -e "${RED}[ERREUR] La restauration a échouée. Le serveur a redémarré mais les données n'ont peut être pas été restaurées.${NC}"
+                    exit 1
                 fi
             fi
         else
             echo -e "${RED}[ERREUR] Le conteneur n'est pas démarré. Lancez-le avec './ark-control.sh start' avant d'effectuer une restauration.${NC}"
+            exit 1
         fi
         ;;
         

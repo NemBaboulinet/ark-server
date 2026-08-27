@@ -71,7 +71,4 @@ services:
       -X POST
       -d '{"content": " ** Le serveur ARK Survival Evolved TeamNem est arrété, il est désormais hors ligne. ** "}'
       ${DISCORD_WEBHOOK_URL}
-    depends_on:
-      ark-server:
-        condition: service_completed_successfully
 

@@ -140,7 +140,7 @@ Copiez le digest (`sha256:...`) obtenu et remplacez-le dans `docker-compose.yaml
 
 ```bash
 ./ark-control.sh stop
-docker compose up -d
+./ark-control.sh start
 ```
 
 ### Étape 3 : Autoriser vos amis à rejoindre (Internet)
