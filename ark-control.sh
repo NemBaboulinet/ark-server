@@ -150,18 +150,26 @@ case "$1" in
 
                 if [ -n "$BACKUP_FILE" ]; then
                     echo -e "${YELLOW}[INFO] Restauration du fichier spécifié (${BACKUP_FILE})...${NC}"
-                    $DOCKER_COMPOSE run --rm  --no-deps --name ark-server-restore --entrypoint "" ark-server arkmanager restore "${BACKUP_FILE}"
+                    $DOCKER_COMPOSE run --rm --no-deps --name ark-server-restore --entrypoint /bin/bash ark-server -c '
+                        rm -rf /etc/arkmanager
+                        ln -s "$ARK_TOOLS_DIR" /etc/arkmanager
+                        exec gosu "$STEAM_USER" arkmanager restore "$1"
+                        ' bash "${BACKUP_FILE}"
                     RESTORE_STATUS=$?
                 else
                     echo -e "${YELLOW}[INFO] Restauration de la toute dernière sauvegarde...${NC}"
-                    $DOCKER_COMPOSE run --rm --no-deps --name ark-server-restore --entrypoint "" ark-server arkmanager restore @main
+                    $DOCKER_COMPOSE run --rm --no-deps --name ark-server-restore --entrypoint /bin/bash ark-server -c '
+                        rm -rf /etc/arkmanager
+                        ln -s "$ARK_TOOLS_DIR" /etc/arkmanager
+                        exec gosu "$STEAM_USER" arkmanager restore
+                        '
                     RESTORE_STATUS=$?
                 fi
-                
+
                 echo -e "${YELLOW}[INFO] Redémarrage du container et du server ARK en cours ... ${NC}"
                 $DOCKER_COMPOSE rm -f notify-start
                 $DOCKER_COMPOSE run --rm notify-start
-                $DOCKER_COMPOSE start ark-server
+                $DOCKER_COMPOSE up -d --no-deps ark-server
 
                 if [ $RESTORE_STATUS -eq 0 ]; then
                     echo -e "${GREEN}[SUCCÈS] Restauration terminée et serveur redémarré avec succés!${NC}"
